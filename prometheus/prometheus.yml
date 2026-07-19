@@ -1,0 +1,22 @@
+# Configuracion global de Prometheus
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Configuracion del gestor de alertas
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "alertmanager:9093"
+
+# Archivos de reglas de alerta
+rule_files:
+  - alertrules.yml
+
+# Configuracion de scraping de metricas
+scrape_configs:
+- job_name: 'node-exporter'
+  file_sd_configs:
+  - files:
+    - 'targets.json'

@@ -1,0 +1,44 @@
+groups:
+- name: disponibilidad
+  rules:
+  - alert: InstanciaInactiva
+    expr: up == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Instancia {{ $labels.instance }} inactiva"
+      description: "La instancia {{ $labels.instance }} no responde desde hace mas de 1 minuto."
+
+- name: uso-cpu
+  rules:
+  - alert: UsoCpuAlto
+    expr: sum by(instance)(irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100 < 10
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Uso de CPU alto en {{ $labels.instance }}"
+      description: "El uso de CPU en la instancia {{ $labels.instance }} ha superado el 90% durante los ultimos 5 minutos."
+
+- name: uso-memoria
+  rules:
+  - alert: UsoMemoriaAlto
+    expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.9
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Uso de memoria alto en {{ $labels.instance }}"
+      description: "El uso de memoria en {{ $labels.instance }} supera el 90%."
+
+- name: uso-almacenamiento
+  rules:
+  - alert: UsoAlmacenamientoAlto
+    expr: (node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} - node_filesystem_free_bytes{fstype!~"tmpfs|overlay"}) / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"} > 0.9
+    for: 1m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Uso de almacenamiento alto en {{ $labels.instance }}"
+      description: "El almacenamiento en {{ $labels.instance }} supera el 90% de uso."

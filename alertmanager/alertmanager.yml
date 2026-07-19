@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 2m
+
+route:
+  receiver: 'notificaciones-email'
+
+receivers:
+- name: 'notificaciones-email'
+  email_configs:
+    - to: 'PLACEHOLDER_EMAIL_TO'
+      from: 'PLACEHOLDER_EMAIL_FROM'
+      smarthost: 'smtp.gmail.com:587'
+      auth_username: 'PLACEHOLDER_EMAIL_USERNAME'
+      auth_password: 'PLACEHOLDER_EMAIL_PASSWORD'
+      send_resolved: true
+
+# TODO: configurar envio de notificaciones a WhatsApp

@@ -1,0 +1,7 @@
+# Terraform - archivos de estado
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Archivos de entorno
+.env
