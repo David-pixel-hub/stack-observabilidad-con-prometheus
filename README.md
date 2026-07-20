@@ -1,6 +1,6 @@
 # Stack de Observabilidad con Prometheus
 
-![Diagrama de Arquitectura](diagrama.png)
+![Diagrama de Arquitectura](imagenes/diagrama.png)
 
 Stack de monitoreo basado en Prometheus, desplegado con Docker Compose e infraestructura automatizada con Terraform en AWS.
 
@@ -128,6 +128,46 @@ Acceso:
 - Grafana: http://localhost:3000 (usuario: admin / contrasena: admin)
 - Alertmanager: http://localhost:9093
 
+## Validar el Stack
+
+Despues de levantar los servicios, verificar que Prometheus esta scrapeando correctamente:
+
+1. Acceder a Prometheus en `http://<ip>:9090`
+2. Ir a **Status → Targets**
+3. Confirmar que todos los targets aparecen con estado `UP`
+
+![Targets de Prometheus](imagenes/prometheus-targets.png)
+
+Tambien se puede ejecutar una consulta PromQL basica para confirmar que hay metricas disponibles:
+
+```promql
+avg by (instance,mode) (irate(node_cpu_seconds_total{mode!='idle'}[1m]))
+```
+
+![Consulta PromQL](imagenes/prometheus-promql.png)
+
+## Configurar Grafana
+
+### Agregar Prometheus como Data Source
+
+1. Acceder a Grafana en `http://<ip>:3000` (usuario: `admin` / contrasena: `admin`)
+2. Ir a **Connections → Add new connection → Prometheus**
+3. En el campo URL ingresar: `http://prometheus:9090` (nombre del servicio en Docker Compose)
+4. Click en **Save & Test** para confirmar la conexion
+
+![Datasource de Prometheus en Grafana](imagenes/grafana-datasource.png)
+
+### Importar Dashboard de Node Exporter
+
+1. Ir a **Dashboards → Create Dashboard → Import Dashboard**
+2. Ingresar el ID `1860` (Node Exporter Full) y click en **Load**
+3. Seleccionar el datasource de Prometheus configurado
+4. Click en **Import**
+
+![Dashboard de Node Exporter](imagenes/grafana-dashboard.png)
+
+El dashboard muestra metricas del sistema como CPU, memoria, disco y red en tiempo real.
+
 ## Simular Alertas (en EC2 via SSH)
 
 ```bash
@@ -137,6 +177,12 @@ dd if=/dev/zero of=testfile_16GB bs=1M count=16384; openssl speed -multi $(nproc
 # Revertir cambios
 rm testfile_16GB && kill $(pgrep openssl)
 ```
+
+### Ejemplo de Notificacion por Email
+
+Cuando las alertas se disparan, Alertmanager envia una notificacion por correo electronico como la siguiente:
+
+![Ejemplo de email de alerta](imagenes/alertmanager-email.png)
 
 ## Destruir Infraestructura
 
